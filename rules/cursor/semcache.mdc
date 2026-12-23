@@ -1,0 +1,18 @@
+---
+description: Rules for integrating and maintaining Semcache (@semcache/sdk, semcache-sdk, @semcache/mcp) safely in TypeScript and Python projects
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.py"
+alwaysApply: false
+---
+
+# Semcache Integration Rules
+
+- **Official packages only:**
+  - TypeScript: `@semcache/sdk` (Vercel AI SDK middleware at `@semcache/sdk/ai-sdk`, encryption helpers at `@semcache/sdk/crypto`).
+  - Python: `semcache-sdk` (`import semcache_sdk`, `from semcache_sdk.integrations import ...`). Never install the unrelated PyPI package `semcache`.
+- **Bundle & version scoping:** Always scope lookups and writes to `(bundle_id, bundle_version, question)`. Compute deterministic `bundleVersion` / `bundle_version` fingerprints when source documents change; never overwrite older document revisions in place.
+- **Observe-only rollout:** For sensitive production routes, start with `mode: "observe"` (and `onObserve` / `on_observe`) to verify hit rate and side-by-side answer quality before switching to `mode: "active"`.
+- **Tenant & data safety:** Enforce application authorization before querying Semcache. Mark user-private, error-fallback, or live volatile responses `cacheable: false`. Never hardcode `SEMCACHE_API_KEY` or `SEMCACHE_ENCRYPTION_KEY`.
+- **Mutually exclusive options:** Pass either `region` or `endpoint` (never both), and either `expireInSeconds` / `expire_in_seconds` or `expireAt` / `expire_at` (never both). Do not swallow `401`, `403`, or `421 wrong_region` in `"active"` mode.
