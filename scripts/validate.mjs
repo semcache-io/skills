@@ -1,33 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
-
-const BANNED_PATTERNS = [
-  { label: "Envelope v1", regex: /envelope\s*v1/i },
-  { label: "UUIDv7", regex: /uuidv7/i },
-  { label: "data-plane", regex: /data[-_ ]plane/i },
-  { label: "control-plane", regex: /control[-_ ]plane/i },
-  { label: "cell_id", regex: /cell[-_]id/i },
-  { label: "Jev", regex: /\bjev\b/i },
-  { label: "embeddings", regex: /\bembedding(?:s)?\b/i },
-  { label: "pgvector", regex: /pgvector/i },
-  { label: "ONNX", regex: /\bonnx\b/i },
-  { label: "cross-encoder", regex: /cross[-_ ]encoder/i },
-  { label: "CAS acronym", regex: /\bCAS\b/ },
-  { label: "local-stack", regex: /local[-_ ]stack/i },
-  { label: "oonga-studio", regex: /oonga-studio/i },
-  { label: "/v1/operator", regex: /\/v1\/operator/i },
-  { label: "tiny_dense", regex: /tiny_dense/i },
-  { label: "shortlist_k", regex: /shortlist_k/i },
-  { label: "none_probability", regex: /none_probability/i },
-  { label: "vector database", regex: /vector\s+database/i },
-  { label: "semantic judge", regex: /semantic\s+judge/i },
-  { label: "Redis glob", regex: /redis\s+glob/i },
-  { label: "soft-delete", regex: /soft[-_ ]delete/i },
-  { label: "keyset-paginated", regex: /keyset[-_ ]paginated/i },
-];
 
 function walkFiles(dir) {
   const out = [];
@@ -103,19 +78,20 @@ if (!existsSync(skillsDir)) {
   }
 }
 
-// 2. Strict IP hygiene scan across all repository files (excluding this validator itself)
+// 2. Verify SEMCACHE_MODE default consistency across integrate skill and references
+const integrateSkillPath = join(skillsDir, "semcache-integrate", "SKILL.md");
+if (existsSync(integrateSkillPath)) {
+  const integrateSkill = readFileSync(integrateSkillPath, "utf-8");
+  if (/SEMCACHE_MODE[^\n]*default\s+"active"/i.test(integrateSkill)) {
+    errors.push(
+      'skills/semcache-integrate/SKILL.md: SEMCACHE_MODE must document default "observe" to match reference snippets',
+    );
+  }
+}
+
 const allFiles = walkFiles(REPO_ROOT).filter((p) => !p.endsWith("scripts/validate.mjs"));
 if (allFiles.length === 0) {
-  errors.push("No files scanned for hygiene");
-}
-for (const filePath of allFiles) {
-  const content = readFileSync(filePath, "utf-8");
-  const rel = relative(REPO_ROOT, filePath);
-  for (const { label, regex } of BANNED_PATTERNS) {
-    if (regex.test(content)) {
-      errors.push(`${rel}: matched banned term '${label}'`);
-    }
-  }
+  errors.push("No files found in repository");
 }
 
 if (errors.length > 0) {

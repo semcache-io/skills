@@ -24,7 +24,7 @@ Never hardcode secrets or ship API keys into browser bundles. Read from server e
 
 - `SEMCACHE_API_KEY` (required; `semc_*` scoped key with `write` permission for `getOrSet`, or `read` for lookup-only services)
 - `SEMCACHE_CACHE_ID` (required; cache UUID from the Semcache Console)
-- `SEMCACHE_MODE` (optional; `"observe"` for shadow rollout or `"active"` for live caching, default `"active"`)
+- `SEMCACHE_MODE` (optional; `"observe"` for shadow rollout or `"active"` for live caching, default `"observe"`)
 - `SEMCACHE_REGION` (optional; e.g. `eu-central-1` — mutually exclusive with custom `endpoint`)
 - `SEMCACHE_ENCRYPTION_KEY` (optional; base64 32-byte AES-256 key for zero-knowledge client-side encryption)
 
@@ -51,7 +51,7 @@ Read the reference file matching the target codebase before writing code:
    - Return `cacheable: false` for errors, fallback text, side-effecting tool calls, truncated outputs, or user-private data.
    - Always pass either `defaultExpireInSeconds` / `expireInSeconds` or `expireAt` (never both).
 5. **Respect error boundaries:**
-   - `getOrSet` / `semcacheMiddleware` fails open on transient lookup errors (`unavailable`, `rate_limited`, `deadline_exceeded`).
+   - `getOrSet` / `semcacheMiddleware` fails open on transient lookup errors (`unavailable`, `rate_limited`, `deadline_exceeded`, `internal`).
    - Do not swallow `unauthorized` (`401`), `forbidden` (`403`), or `wrong_region` (`421`) in `"active"` mode; fix credentials or region routing instead (or opt in to `followRegionRedirects: true` when routing through `https://api.semcache.io`).
 
 ## Step 5: Verify Before Finishing

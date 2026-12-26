@@ -96,7 +96,9 @@ const middleware = semcacheMiddleware({
 ### Middleware Safety Guarantees
 
 - **Missing `bundleId`:** bypasses Semcache cleanly (never creates a shared global bucket).
-- **Tool loops & non-`stop` finish reasons:** skips caching tool calls, `length` truncations, `content-filter`, and errors.
+- **Single-turn Q&A by default:** multi-turn conversations (more than one user turn or any assistant turn) automatically bypass caching unless you pass an explicit standalone `question` and `bundleVersion` for the turn context.
+- **Exact system-prompt & tool scoping:** non-empty system prompts (`scopeBySystemPrompt`, default `true`) and active tool definitions are hashed into the effective `bundleVersion` so distinct personas, policies, or toolsets never collide.
+- **Tool loops & non-`stop` finish reasons:** skips caching tool calls, `length` truncations, `content-filter`, and errors (while allowing reasoning parts alongside text).
 - **Cancelled streams:** early stream cancellation never stores partial text.
 - **Structured JSON outputs:** automatically isolates `responseFormat.type === "json"` from plain-text entries on the same bundle version.
 
