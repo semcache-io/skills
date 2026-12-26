@@ -26,7 +26,7 @@ Never hardcode secrets or ship API keys into browser bundles. Read from server e
 - `SEMCACHE_CACHE_ID` (required; cache UUID from the Semcache Console)
 - `SEMCACHE_MODE` (optional; `"observe"` for shadow rollout or `"active"` for live caching, default `"observe"`)
 - `SEMCACHE_REGION` (optional; e.g. `eu-central-1` — mutually exclusive with custom `endpoint`)
-- `SEMCACHE_ENCRYPTION_KEY` (optional; base64 32-byte AES-256 key for zero-knowledge client-side encryption)
+- `SEMCACHE_ENCRYPTION_KEY` (optional; base64 32-byte AES-256 key for client-side answer encryption)
 
 ## Step 3: Load the Matching Stack Reference
 

@@ -9,9 +9,9 @@
 - Never store user-private data (account balances, personal PII answers) inside a shared bundle — pass `cacheable: false`.
 - Keep question text clean: client-side encryption protects stored answers, not `question` or `bundle_id`. Strip credentials and unnecessary personal identifiers before querying.
 
-## 2. Zero-Knowledge Client-Side AES-256-GCM Encryption
+## 2. Client-Side Answer Encryption (AES-256-GCM)
 
-Answers are encrypted locally before leaving your app and decrypted locally on reads, listings, and diffs. TypeScript, Python, Rust, Go, and `@semcache/mcp` share one identical key format.
+Answers are encrypted locally before leaving your app and decrypted locally on reads, listings, and diffs, and your encryption keys never leave your app. Semcache still sees question text, bundle IDs, versions, encrypted answer size, and a per-cache equality digest (used to check whether two answers in the same cache match without reading them). TypeScript, Python, Rust, Go, and `@semcache/mcp` share one identical key format.
 
 - Generate a 32-byte base64 key once:
   - TypeScript: `Keyring.generateKeyBase64()`
