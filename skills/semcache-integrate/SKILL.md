@@ -7,6 +7,8 @@ description: Integrate Semcache semantic and exact caching into TypeScript (Verc
 
 Semcache caches verified answers strictly scoped to `(cache_id, bundle_id, bundle_version, question)`. Reuse answers across exact and rephrased questions in under 100 ms while returning an honest miss when a question asks something different.
 
+> **Governed canonical policies & Golden Lock:** For curated company policies, SOPs, handbooks, `documents[]` manifests, entry provenance, and `v1 → v2` Golden Lock change control, also load [`semcache-answer-store`](../semcache-answer-store/SKILL.md).
+
 ## Step 1: Detect the Stack & Install the Exact Official Package
 
 Never guess package names — in Python, `pip install semcache` is an **unrelated third-party package**.
@@ -22,11 +24,11 @@ Never guess package names — in Python, `pip install semcache` is an **unrelate
 
 Never hardcode secrets or ship API keys into browser bundles. Read from server environment variables:
 
-- `SEMCACHE_API_KEY` (required; `semc_*` scoped key with `write` permission for `getOrSet`, or `read` for lookup-only services)
+- `SEMCACHE_API_KEY` (required; `semc_*` scoped key — use `["cache:read", "cache:write"]` for production `getOrSet`, or `["cache:read"]` for lookup-only services; reserve `golden_lock:bypass`, `golden_lock:manage`, and `answer_store:curate` for staging/eval, curation, and release tooling)
 - `SEMCACHE_CACHE_ID` (required; cache UUID from the Semcache Console)
 - `SEMCACHE_MODE` (optional; `"observe"` for shadow rollout or `"active"` for live caching, default `"observe"`)
 - `SEMCACHE_REGION` (optional; e.g. `eu-central-1` — mutually exclusive with custom `endpoint`)
-- `SEMCACHE_ENCRYPTION_KEY` (optional; base64 32-byte AES-256 key for client-side answer encryption)
+- `SEMCACHE_ENCRYPTION_KEY` (optional; base64 32-byte AES-256 key for client-side answer encryption on transactional PII/PHI Semantic Caches; Answer Stores default to Server-Side Encryption for Console curation)
 
 ## Step 3: Load the Matching Stack Reference
 

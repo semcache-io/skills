@@ -1,18 +1,21 @@
 # Security, Multi-Tenancy, Encryption & Common Pitfalls
 
-## 1. Multi-Tenant & Per-User Isolation
+## 1. Multi-Tenant, Workload & Scope Isolation
 
 - Semcache reuses answers inside `(cache_id, bundle_id, bundle_version)`.
+- **Separate workloads by cache:** Put high-volume transactional files (claims, customer contracts, tickets) in **Semantic Caches** and governed canonical policies/SOPs in dedicated **Answer Store** caches (see [`semcache-answer-store`](../../semcache-answer-store/SKILL.md)).
 - **Versions separate document revisions, not people.** Always run your app's authorization check *before* querying Semcache.
 - Use **separate caches with cache-scoped API keys** when tenants require hard security boundaries or different data residency regions.
+- **Use least-privilege API key scopes:** Grant production apps `["cache:read", "cache:write"]` (one key per agent/service). Keep `golden_lock:bypass` strictly on staging/eval keys, `answer_store:curate` on curation/ingestion pipelines, and `golden_lock:manage` on approval/release tooling.
 - Use **`bundle_id`** to separate documents, workspaces, or knowledge bases inside a cache.
 - Never store user-private data (account balances, personal PII answers) inside a shared bundle — pass `cacheable: false`.
-- Keep question text clean: client-side encryption protects stored answers, not `question` or `bundle_id`. Strip credentials and unnecessary personal identifiers before querying.
+- Keep question text and metadata clean: encryption protects stored answers, not `question`, `bundle_id`, `documents[]` manifest metadata, or `provenance`. Strip credentials and unnecessary personal identifiers before querying.
 
-## 2. Client-Side Answer Encryption (AES-256-GCM)
+## 2. Encryption Modes (Server-Side vs. Client-Side AES-256-GCM)
 
-Answers are encrypted locally before leaving your app and decrypted locally on reads, listings, and diffs, and your encryption keys never leave your app. Semcache still sees question text, bundle IDs, versions, encrypted answer size, and a per-cache equality digest (used to check whether two answers in the same cache match without reading them). TypeScript, Python, Rust, Go, and `@semcache/mcp` share one identical key format.
-
+- **Server-Side Encryption (SSE):** Default for **Answer Stores** so human `Editor` users can inspect, verify, edit, and approve canonical answers in the Console (or use Customer KMS in AWS VPC BYOC).
+- **Client-Side Answer Encryption (AES-256-GCM):** Recommended for transactional **Semantic Caches** holding PII/PHI. Answers are encrypted locally before leaving your app and decrypted locally on reads, listings, and diffs, and your encryption keys never leave your app. Semcache still sees question text, bundle IDs, versions, encrypted answer size, and a per-cache equality digest (used to check whether two answers in the same cache match without reading them). TypeScript, Python, Rust, Go, and `@semcache/mcp` share one identical key format.
+- **Served-bundle AAD decryption:** Client-side AES-256-GCM binds `(cache_id, bundle_id, bundle_version, question)`. When a lookup is served from a Golden-Locked version or a merged bundle alias, Semcache returns `served_bundle_version` (`servedBundleVersion`) and `served_bundle_id` (`servedBundleId`), which the official SDKs use automatically to decrypt the answer seamlessly.
 - Generate a 32-byte base64 key once:
   - TypeScript: `Keyring.generateKeyBase64()`
   - Python: `Keyring.generate_key_base64()`

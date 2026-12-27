@@ -27,6 +27,9 @@ npx skills add semcache-io/skills -a codex
 
 # Install only the production SDK integration skill
 npx skills add semcache-io/skills --skill semcache-integrate
+
+# Install only the Enterprise Answer Store & Golden Lock skill
+npx skills add semcache-io/skills --skill semcache-answer-store
 ```
 
 ## Included Skills
@@ -34,6 +37,7 @@ npx skills add semcache-io/skills --skill semcache-integrate
 | Skill | Purpose | Best For |
 |---|---|---|
 | [`semcache-integrate`](skills/semcache-integrate/SKILL.md) | Integrates `@semcache/sdk` (including `@semcache/sdk/ai-sdk`), `semcache-sdk` (Python + OpenAI, Anthropic, LangGraph, LlamaIndex), Go, or Rust with deterministic `bundleVersion` scoping, observe-only rollout, client-side AES-256-GCM encryption, and observability hooks (Langfuse, Helicone, Braintrust). | B2B SaaS engineering teams adding Semcache to production apps |
+| [`semcache-answer-store`](skills/semcache-answer-store/SKILL.md) | Guides architecture and SDK implementation for Semcache Enterprise Answer Store & Golden Lock change control — `documents[]` manifests, `bundleVersionFromManifest` / `bundle_version_from_manifest`, entry provenance & citations, scoped API keys (`golden_lock:bypass`, `golden_lock:manage`, `answer_store:curate`), and opt-in background `v2` staging (`stageCandidateProduce` / `stage_candidate_produce`). | Enterprise AI, GRC, and platform teams governing canonical policy answers with Golden Lock |
 | [`semcache-mcp`](skills/semcache-mcp/SKILL.md) | Teaches coding and research agents how to look up cached answers, compute deterministic `bundle_version` fingerprints, compare document revisions (`cache_diff`), and store verified answers safely via `@semcache/mcp`. | Claude Code, Cursor, Codex, and MCP-enabled research agents |
 
 ## Cursor Project Rule (`.cursor/rules/semcache.mdc`)
