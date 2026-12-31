@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -67,13 +67,32 @@ if (!existsSync(skillsDir)) {
     if (!fm.description || fm.description.length > 1024) {
       errors.push(`skills/${dirName}/SKILL.md: description must be 1..1024 chars`);
     }
+  }
+}
 
-    // Verify all local markdown reference links exist
-    for (const m of content.matchAll(/\]\((references\/[^)]+)\)/g)) {
-      const refTarget = join(skillsDir, dirName, m[1]);
-      if (!existsSync(refTarget)) {
-        errors.push(`skills/${dirName}/SKILL.md: broken reference link '${m[1]}'`);
-      }
+// 1b. Verify all relative markdown links across every .md and .mdc file in the repo (BB-300)
+const allFiles = walkFiles(REPO_ROOT).filter((p) => !p.endsWith("scripts/validate.mjs"));
+const markdownFiles = allFiles.filter((p) => /\.(?:md|mdc)$/i.test(p));
+for (const mdPath of markdownFiles) {
+  const relPath = relative(REPO_ROOT, mdPath);
+  // Strip fenced code blocks before scanning links so example markdown doesn't trigger false positives.
+  const raw = readFileSync(mdPath, "utf-8").replace(/```[\s\S]*?```/g, "");
+  for (const m of raw.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    const target = m[1];
+    if (
+      !target ||
+      target.startsWith("#") ||
+      /^(?:https?:|mailto:|tel:|data:)/i.test(target)
+    ) {
+      continue;
+    }
+    const pathWithoutFragment = target.split("#")[0]?.split("?")[0] ?? "";
+    if (!pathWithoutFragment) continue;
+    const resolved = pathWithoutFragment.startsWith("/")
+      ? join(REPO_ROOT, pathWithoutFragment.slice(1))
+      : resolve(dirname(mdPath), pathWithoutFragment);
+    if (!existsSync(resolved)) {
+      errors.push(`${relPath}: broken relative link '${target}'`);
     }
   }
 }
@@ -89,7 +108,6 @@ if (existsSync(integrateSkillPath)) {
   }
 }
 
-const allFiles = walkFiles(REPO_ROOT).filter((p) => !p.endsWith("scripts/validate.mjs"));
 if (allFiles.length === 0) {
   errors.push("No files found in repository");
 }

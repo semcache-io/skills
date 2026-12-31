@@ -13,5 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate skill manifests, links, and IP hygiene
+      - name: Validate skill manifests and relative links
         run: node scripts/validate.mjs
